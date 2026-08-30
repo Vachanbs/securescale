@@ -27,43 +27,30 @@ jobs:
         run: |
           pip install -r requirements.txt
 
-      - name: Build Images
+      - name: Install Trivy CLI
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+          trivy --version
+
+      - name: Build Multi-Stage Docker Images
         run: |
           docker build -t securescale/api-gateway:latest services/api-gateway/
           docker build -t securescale/order-service:latest services/order-service/
           docker build -t securescale/analytics-service:latest services/analytics-service/
 
       - name: Run Trivy Vulnerability Scanner (API Gateway)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: 'securescale/api-gateway:latest'
-          format: 'table'
-          exit-code: '1'
-          ignore-unfixed: true
-          vuln-type: 'os,library'
-          severity: 'CRITICAL,HIGH'
+        run: |
+          trivy image --severity HIGH,CRITICAL --exit-code 1 --ignore-unfixed securescale/api-gateway:latest
 
       - name: Run Trivy Vulnerability Scanner (Order Service)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: 'securescale/order-service:latest'
-          format: 'table'
-          exit-code: '1'
-          ignore-unfixed: true
-          vuln-type: 'os,library'
-          severity: 'CRITICAL,HIGH'
+        run: |
+          trivy image --severity HIGH,CRITICAL --exit-code 1 --ignore-unfixed securescale/order-service:latest
 
       - name: Run Trivy Vulnerability Scanner (Analytics Service)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: 'securescale/analytics-service:latest'
-          format: 'table'
-          exit-code: '1'
-          ignore-unfixed: true
-          vuln-type: 'os,library'
-          severity: 'CRITICAL,HIGH'
+        run: |
+          trivy image --severity HIGH,CRITICAL --exit-code 1 --ignore-unfixed securescale/analytics-service:latest
 
-      - name: Run RBAC & NetworkPolicy Static Audits
+      - name: Run RBAC, NetworkPolicy & Static Audits
         run: |
           python security/rbac/audit_rbac.py
           python security/network/verify_policies.py
