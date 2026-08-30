@@ -1,0 +1,29 @@
+# IBM Turbonomic Custom Resource / Policy Definition
+# Configures AI-driven continuous resource optimization and latency SLO targets
+apiVersion: turbonomic.ibm.com/v1alpha1
+kind: SLOPolicy
+metadata:
+  name: securescale-slo-policy
+  namespace: securescale
+spec:
+  optimizationTarget: WholeClusterEconomicMarket
+  sloTargets:
+    p95LatencyMilliseconds: 150.0
+    p99LatencyMilliseconds: 300.0
+    availabilityPercent: 99.9
+  scalingActions:
+    verticalResizeRequests: true
+    verticalResizeLimits: true
+    horizontalScaling: true
+    allowAutomatedExecution: true
+    safetyBufferPercent: 25.0
+  targetDeployments:
+    - name: api-gateway
+      minReplicas: 2
+      maxReplicas: 10
+    - name: order-service
+      minReplicas: 2
+      maxReplicas: 10
+    - name: analytics-service
+      minReplicas: 2
+      maxReplicas: 10

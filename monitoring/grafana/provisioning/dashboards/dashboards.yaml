@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: "SecureScale Dashboards"
+    orgId: 1
+    folder: "SecureScale"
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards

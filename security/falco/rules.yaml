@@ -1,0 +1,61 @@
+# SecureScale Falco Runtime Security Ruleset (eBPF-based)
+# Detects anomalous syscalls, unauthorized container shells, and privilege escalation
+
+- rule: Terminal Shell Spawned in Container
+  desc: Detects interactive bash/sh shell execution inside a production container
+  condition: >
+    container.id != host and
+    proc.name in (bash, sh, zsh, ksh, ash) and
+    proc.pname in (runc, containerd-shim, dockerd, systemd)
+  output: >
+    Notice: Interactive shell spawned in container (user=%user.name user_loginuid=%user.loginuid
+    container_id=%container.id container_name=%container.name process=%proc.name parent=%proc.pname cmdline=%proc.cmdline)
+  priority: NOTICE
+  tags: [container, shell, mitre_execution]
+
+- rule: Read Sensitive System File
+  desc: Detects attempts to access sensitive Linux system files (/etc/shadow, /etc/passwd, /var/run/secrets)
+  condition: >
+    container.id != host and
+    open_read and
+    fd.name in (/etc/shadow, /etc/gshadow, /etc/passwd, /var/run/secrets/kubernetes.io/serviceaccount/token)
+  output: >
+    Critical: Sensitive system file read inside container (user=%user.name file=%fd.name
+    container_id=%container.id container_name=%container.name process=%proc.name cmdline=%proc.cmdline)
+  priority: CRITICAL
+  tags: [filesystem, credential_access, mitre_credential_access]
+
+- rule: Outbound Connection to Disallowed Port
+  desc: Detects outbound network socket creation to unexpected ports (e.g. crypto mining pools, C2 channels)
+  condition: >
+    container.id != host and
+    outbound and
+    fd.port in (3333, 4444, 5555, 6666, 8333, 14444)
+  output: >
+    Warning: Suspicious outbound network connection detected (user=%user.name dest_ip=%fd.rip
+    dest_port=%fd.rport container_id=%container.id container_name=%container.name process=%proc.name)
+  priority: WARNING
+  tags: [network, c2, mitre_command_and_control]
+
+- rule: Write below root or /etc directory
+  desc: Detects file modifications inside sensitive root directories in a read-only root filesystem container
+  condition: >
+    container.id != host and
+    open_write and
+    (fd.name startswith /etc/ or fd.name startswith /bin/ or fd.name startswith /sbin/)
+  output: >
+    Error: File modification in system root directory (file=%fd.name user=%user.name
+    container_name=%container.name process=%proc.name)
+  priority: ERROR
+  tags: [filesystem, persistence, mitre_persistence]
+
+- rule: Privilege Escalation Attempt
+  desc: Detects attempts to change UID/GID or execute setuid binaries inside container
+  condition: >
+    container.id != host and
+    evt.type in (setuid, setgid, capset)
+  output: >
+    Alert: Container privilege escalation attempt detected (user=%user.name target_uid=%evt.rawres
+    container_id=%container.id container_name=%container.name process=%proc.name)
+  priority: ALERT
+  tags: [privilege_escalation, mitre_privilege_escalation]

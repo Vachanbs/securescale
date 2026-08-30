@@ -1,0 +1,59 @@
+name: SecureScale Security Gate - Trivy & PSS
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  schedule:
+    - cron: '0 0 * * 0'  # Weekly re-scan
+
+jobs:
+  trivy-scan:
+    name: Trivy Image CVE & Security Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Build Images
+        run: |
+          docker build -t securescale/api-gateway:latest services/api-gateway/
+          docker build -t securescale/order-service:latest services/order-service/
+          docker build -t securescale/analytics-service:latest services/analytics-service/
+
+      - name: Run Trivy Vulnerability Scanner (API Gateway)
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: 'securescale/api-gateway:latest'
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'
+
+      - name: Run Trivy Vulnerability Scanner (Order Service)
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: 'securescale/order-service:latest'
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'
+
+      - name: Run Trivy Vulnerability Scanner (Analytics Service)
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: 'securescale/analytics-service:latest'
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'
+
+      - name: Run RBAC & NetworkPolicy Static Audits
+        run: |
+          python security/rbac/audit_rbac.py
+          python security/network/verify_policies.py

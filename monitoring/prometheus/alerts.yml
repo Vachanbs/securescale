@@ -1,0 +1,29 @@
+groups:
+  - name: securescale_alerts
+    rules:
+      - alert: ServiceLatencySLOApproachingBreach
+        expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[1m])) by (le, service)) > 0.120
+        for: 15s
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 Latency approaching 150ms SLO target for {{ $labels.service }}"
+          description: "Current p95 latency is {{ $value }}s, Turbonomic scaling action initiated."
+
+      - alert: ServiceLatencySLOBreached
+        expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[1m])) by (le, service)) > 0.150
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "SLO Breached for {{ $labels.service }}"
+          description: "p95 latency is {{ $value }}s which exceeds target 150ms SLO."
+
+      - alert: FalcoCriticalSecurityEvent
+        expr: increase(falco_alerts_total{priority="CRITICAL"}[1m]) > 0
+        for: 0s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Falco detected CRITICAL runtime anomaly in {{ $labels.container_name }}"
+          description: "Rule triggered: {{ $labels.rule }}"

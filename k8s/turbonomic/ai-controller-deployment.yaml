@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: turbonomic-ai-controller
+  namespace: securescale
+  labels:
+    app: turbonomic-ai-controller
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: turbonomic-ai-controller
+  template:
+    metadata:
+      labels:
+        app: turbonomic-ai-controller
+    spec:
+      containers:
+        - name: ai-controller
+          image: securescale/ai-engine:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8003
+              name: http
+          env:
+            - name: PORT
+              value: "8003"
+            - name: PROMETHEUS_URL
+              value: "http://prometheus.monitoring.svc.cluster.local:9090"
+            - name: TARGET_SLO_P95_MS
+              value: "150.0"
+            - name: EXECUTION_MODE
+              value: "AUTOMATED"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "300m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8003
+            initialDelaySeconds: 5
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: turbonomic-ai-controller
+  namespace: securescale
+spec:
+  selector:
+    app: turbonomic-ai-controller
+  ports:
+    - name: http
+      port: 8003
+      targetPort: 8003

@@ -1,0 +1,113 @@
+services:
+  api-gateway:
+    build:
+      context: ./services/api-gateway
+      dockerfile: Dockerfile
+    container_name: securescale-api-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - ORDER_SERVICE_URL=http://order-service:8001
+      - ANALYTICS_SERVICE_URL=http://analytics-service:8002
+      - AI_ENGINE_URL=http://ai-engine:8003
+      - FALCO_EMULATOR_URL=http://falco-emulator:8765
+      - STATIC_DIR=/app/ui
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./ui:/app/ui:ro
+    depends_on:
+      - order-service
+      - analytics-service
+    networks:
+      - securescale-net
+
+  order-service:
+    build:
+      context: ./services/order-service
+      dockerfile: Dockerfile
+    container_name: securescale-order-service
+    ports:
+      - "8001:8001"
+    environment:
+      - PORT=8001
+      - LOG_LEVEL=INFO
+    networks:
+      - securescale-net
+
+  analytics-service:
+    build:
+      context: ./services/analytics-service
+      dockerfile: Dockerfile
+    container_name: securescale-analytics-service
+    ports:
+      - "8002:8002"
+    environment:
+      - PORT=8002
+      - LOG_LEVEL=INFO
+    networks:
+      - securescale-net
+
+  ai-engine:
+    build:
+      context: ./ai-engine
+      dockerfile: Dockerfile
+    container_name: securescale-turbonomic-ai
+    ports:
+      - "8003:8003"
+    environment:
+      - PORT=8003
+      - PROMETHEUS_URL=http://prometheus:9090
+      - TARGET_SLO_P95_MS=150.0
+      - EXECUTION_MODE=AUTOMATED
+    depends_on:
+      - prometheus
+    networks:
+      - securescale-net
+
+  falco-emulator:
+    build:
+      context: .
+      dockerfile: security/falco/Dockerfile
+    container_name: securescale-falco-engine
+    ports:
+      - "8765:8765"
+    environment:
+      - PORT=8765
+    networks:
+      - securescale-net
+
+  prometheus:
+    image: prom/prometheus:v2.48.0
+    container_name: securescale-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    networks:
+      - securescale-net
+
+  grafana:
+    image: grafana/grafana:10.2.0
+    container_name: securescale-grafana
+    ports:
+      - "5050:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+    networks:
+      - securescale-net
+
+networks:
+  securescale-net:
+    driver: bridge

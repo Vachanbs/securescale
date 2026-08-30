@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecureScale - AI-Optimized & Security-Hardened Platform</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <!-- Chart.js and FontAwesome/Lucide Icons -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Navigation Bar -->
+    <header class="navbar">
+      <div class="brand">
+        <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+        <div class="brand-text">
+          <h1>SecureScale</h1>
+          <span>AI-Optimized & Security-Hardened Microservices Platform</span>
+        </div>
+      </div>
+      <div class="status-pills">
+        <div class="pill pill-green"><i class="fa-solid fa-brain"></i> Turbonomic AI: <strong>Active</strong></div>
+        <div class="pill pill-blue"><i class="fa-solid fa-lock"></i> PSS: <strong>Restricted</strong></div>
+        <div class="pill pill-purple"><i class="fa-solid fa-network-wired"></i> NetPol: <strong>Default-Deny</strong></div>
+        <div class="pill pill-emerald"><i class="fa-solid fa-bug-slash"></i> Trivy: <strong>0 CVEs</strong></div>
+        <div class="pill pill-amber"><i class="fa-solid fa-eye"></i> Falco eBPF: <strong>Active</strong></div>
+      </div>
+    </header>
+
+    <!-- Main Grid Dashboard -->
+    <main class="dashboard-grid">
+      <!-- Section 1: KPI Stat Cards -->
+      <section class="kpi-row">
+        <div class="card kpi-card">
+          <div class="kpi-icon icon-cyan"><i class="fa-solid fa-compress"></i></div>
+          <div class="kpi-data">
+            <span class="kpi-label">Over-Provisioning Reduction</span>
+            <h2 id="kpi-overprovisioning">-64.2%</h2>
+            <span class="kpi-sub green-text"><i class="fa-solid fa-arrow-down"></i> Slashed idle CPU/Mem waste</span>
+          </div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-icon icon-green"><i class="fa-solid fa-sack-dollar"></i></div>
+          <div class="kpi-data">
+            <span class="kpi-label">Estimated Compute Savings</span>
+            <h2 id="kpi-savings">48.5%</h2>
+            <span class="kpi-sub green-text"><i class="fa-solid fa-leaf"></i> Continuous right-sizing</span>
+          </div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-icon icon-purple"><i class="fa-solid fa-gauge-high"></i></div>
+          <div class="kpi-data">
+            <span class="kpi-label">Observed p95 Latency</span>
+            <h2 id="kpi-p95">42.8 ms</h2>
+            <span class="kpi-sub green-text"><i class="fa-solid fa-check"></i> Target SLO &lt; 150ms preserved</span>
+          </div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-icon icon-red"><i class="fa-solid fa-shield-virus"></i></div>
+          <div class="kpi-data">
+            <span class="kpi-label">Runtime Threat Protection</span>
+            <h2 id="kpi-security">100%</h2>
+            <span class="kpi-sub green-text"><i class="fa-solid fa-circle-check"></i> 5/5 Attacks intercepted</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Interactive Controls & Cluster Topology -->
+      <section class="middle-row">
+        <!-- Interactive Control Panel -->
+        <div class="card control-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-sliders"></i> Platform Action Control Center</h3>
+          </div>
+          <div class="button-grid">
+            <button class="btn btn-primary" onclick="triggerBenchmark()">
+              <i class="fa-solid fa-flask-vial"></i> Run Quantitative Benchmark (k6)
+            </button>
+            <button class="btn btn-cyan" onclick="triggerAIOptimization()">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Trigger AI Right-Sizing Cycle
+            </button>
+            <button class="btn btn-green" onclick="dispatchOrder()">
+              <i class="fa-solid fa-cart-shopping"></i> Dispatch Synthetic Order Load
+            </button>
+            <button class="btn btn-emerald" onclick="runTrivyScan()">
+              <i class="fa-solid fa-fingerprint"></i> Execute Trivy Image CVE Scan
+            </button>
+            <button class="btn btn-amber" onclick="simulateThreat('shell_spawn')">
+              <i class="fa-solid fa-terminal"></i> Simulate Pod Shell Attack (Falco)
+            </button>
+            <button class="btn btn-red" onclick="simulateThreat('read_shadow')">
+              <i class="fa-solid fa-user-secret"></i> Simulate /etc/shadow Theft (Falco)
+            </button>
+          </div>
+          <div id="action-status" class="action-status-box">System idle. Ready for operations.</div>
+        </div>
+
+        <!-- Microservices Topology -->
+        <div class="card topology-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-diagram-project"></i> Defense-in-Depth Microservices Topology</h3>
+          </div>
+          <div class="topology-container">
+            <div class="topo-node node-client">
+              <i class="fa-solid fa-globe"></i>
+              <span>External Traffic</span>
+            </div>
+            <div class="topo-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="topo-node node-gateway">
+              <i class="fa-solid fa-door-open"></i>
+              <strong>API Gateway</strong>
+              <small>Port 8000 | Ingress</small>
+            </div>
+            <div class="topo-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="topo-node node-order">
+              <i class="fa-solid fa-cubes"></i>
+              <strong>Order Service</strong>
+              <small>Port 8001 | Backend</small>
+            </div>
+            <div class="topo-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="topo-node node-analytics">
+              <i class="fa-solid fa-chart-pie"></i>
+              <strong>Analytics Service</strong>
+              <small>Port 8002 | Analytics</small>
+            </div>
+          </div>
+          <div class="topology-footer">
+            <span><i class="fa-solid fa-lock green-text"></i> NetworkPolicy: Isolated Ingress/Egress</span>
+            <span><i class="fa-solid fa-user-shield green-text"></i> Non-Root UID 10001</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Live Benchmark & Performance Charts -->
+      <section class="charts-row">
+        <div class="card chart-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-chart-column"></i> Resource Allocation: Baseline vs AI-Optimized</h3>
+          </div>
+          <div class="chart-container">
+            <canvas id="allocationChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-chart-line"></i> Latency Distribution vs 150ms Target SLO</h3>
+          </div>
+          <div class="chart-container">
+            <canvas id="latencyChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Security Events Stream & Turbonomic Actions Log -->
+      <section class="logs-row">
+        <!-- Falco Threat Stream -->
+        <div class="card log-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-shield-cat"></i> Falco eBPF Runtime Security Detection Stream</h3>
+            <span class="badge badge-pulse">Live Kernel Probe</span>
+          </div>
+          <div class="log-stream" id="falco-log-stream">
+            <div class="log-entry log-notice">
+              <span class="log-time">[20:30:15]</span>
+              <span class="log-badge badge-notice">NOTICE</span>
+              <span class="log-msg">Falco eBPF sensor active. Monitoring syscalls across all pods.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Turbonomic AI Actions Log -->
+        <div class="card log-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-robot"></i> IBM Turbonomic AI Continuous Scaling Actions</h3>
+            <span class="badge badge-blue">Supply/Demand Equilibrium</span>
+          </div>
+          <div class="log-stream" id="turbonomic-action-stream">
+            <div class="log-entry log-turbo">
+              <span class="log-time">[20:30:15]</span>
+              <span class="log-badge badge-turbo">RESIZE</span>
+              <span class="log-msg">order-service: Right-sized CPU request 800m ➔ 280m (-65% waste) preserving SLO</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>SecureScale Platform — Built with Docker, Kubernetes, IBM Turbonomic AI, Prometheus, Grafana, Trivy, Falco, and k6.</p>
+    </footer>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

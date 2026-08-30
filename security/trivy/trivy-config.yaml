@@ -1,0 +1,20 @@
+# Trivy Configuration for SecureScale CI/CD Pipeline
+# Enforces zero Critical/High CVE policy
+severity:
+  - HIGH
+  - CRITICAL
+
+exit-code: 1
+
+ignore-unfixed: true
+
+format: table
+
+vuln-type:
+  - os
+  - library
+
+security-checks:
+  - vuln
+  - config
+  - secret

@@ -1,0 +1,30 @@
+# Build Stage
+FROM python:3.11-slim-bullseye AS builder
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+
+# Final Hardened Runtime Stage
+FROM python:3.11-slim-bullseye
+
+RUN groupadd -g 10001 appgroup && \
+    useradd -u 10001 -g appgroup -s /sbin/nologin -d /app appuser
+
+WORKDIR /app
+
+COPY --from=builder /install /usr/local
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
+
+COPY main.py .
+
+RUN chown -R appuser:appgroup /app
+USER 10001:10001
+
+EXPOSE 8001
+
+HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 \
+    CMD python3 -c "import urllib.request; urllib.request.urlopen('http://localhost:8001/healthz')" || exit 1
+
+ENTRYPOINT ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8001"]

@@ -1,0 +1,42 @@
+name: SecureScale CI - Build & Test
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    name: Build Microservices & Verify APIs
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verify Microservices Syntax & Imports
+        run: |
+          python -m py_compile services/api-gateway/main.py
+          python -m py_compile services/order-service/main.py
+          python -m py_compile services/analytics-service/main.py
+          python -m py_compile ai-engine/turbonomic_controller.py
+          python -m py_compile security/falco/falco_emulator.py
+
+      - name: Build Multi-Stage Docker Images
+        run: |
+          docker build -t securescale/api-gateway:1.0.0 services/api-gateway/
+          docker build -t securescale/order-service:1.0.0 services/order-service/
+          docker build -t securescale/analytics-service:1.0.0 services/analytics-service/
+          docker build -t securescale/ai-engine:1.0.0 ai-engine/
