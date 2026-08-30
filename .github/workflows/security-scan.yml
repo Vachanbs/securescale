@@ -17,6 +17,16 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Python Dependencies
+        run: |
+          pip install -r requirements.txt
+
       - name: Build Images
         run: |
           docker build -t securescale/api-gateway:latest services/api-gateway/
@@ -24,7 +34,7 @@ jobs:
           docker build -t securescale/analytics-service:latest services/analytics-service/
 
       - name: Run Trivy Vulnerability Scanner (API Gateway)
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@0.28.0
         with:
           image-ref: 'securescale/api-gateway:latest'
           format: 'table'
@@ -34,7 +44,7 @@ jobs:
           severity: 'CRITICAL,HIGH'
 
       - name: Run Trivy Vulnerability Scanner (Order Service)
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@0.28.0
         with:
           image-ref: 'securescale/order-service:latest'
           format: 'table'
@@ -44,7 +54,7 @@ jobs:
           severity: 'CRITICAL,HIGH'
 
       - name: Run Trivy Vulnerability Scanner (Analytics Service)
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@0.28.0
         with:
           image-ref: 'securescale/analytics-service:latest'
           format: 'table'
@@ -57,3 +67,4 @@ jobs:
         run: |
           python security/rbac/audit_rbac.py
           python security/network/verify_policies.py
+          python security/trivy/scan.py

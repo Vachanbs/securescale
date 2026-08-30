@@ -1,11 +1,16 @@
 # Build Stage
-FROM python:3.11-slim-bullseye AS builder
+FROM python:3.11-slim-bookworm AS builder
 
 WORKDIR /app
 RUN pip install --no-cache-dir --prefix=/install fastapi uvicorn prometheus-client pydantic
 
 # Final Hardened Runtime Stage
-FROM python:3.11-slim-bullseye
+FROM python:3.11-slim-bookworm
+
+# Apply latest security patches to OS packages
+RUN apt-get update && \
+    apt-get upgrade -y && \
+    rm -rf /var/lib/apt/lists/*
 
 RUN groupadd -g 10001 appgroup && \
     useradd -u 10001 -g appgroup -s /sbin/nologin -d /app appuser
