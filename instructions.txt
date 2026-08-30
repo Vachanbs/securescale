@@ -1,0 +1,166 @@
+================================================================================
+                    🛡️ SECURESCALE PLATFORM — RUN INSTRUCTIONS
+    AI-Optimized & Security-Hardened Microservices Platform on Kubernetes
+================================================================================
+
+Target Folder:
+c:\Users\Vachan B S\Desktop\secureScale
+
+================================================================================
+TABLE OF CONTENTS
+================================================================================
+1. PREREQUISITES & ENVIRONMENT SETUP
+2. METHOD 1: INSTANT LOCAL RUN (Native Mode — No Docker Required)
+3. METHOD 2: DOCKER COMPOSE RUN (Full 7-Container Production Stack)
+4. METHOD 3: KUBERNETES DEPLOYMENT (Cluster Mode)
+5. RUNNING BENCHMARKS & SECURITY AUDITS
+6. PLATFORM URL ENDPOINTS & ACCESS CREDENTIALS
+7. TROUBLESHOOTING & COMMON COMMANDS
+
+================================================================================
+1. PREREQUISITES & ENVIRONMENT SETUP
+================================================================================
+Ensure Python 3.10+ is installed on your system.
+
+Open PowerShell / Terminal and navigate to the project directory:
+    cd "c:\Users\Vachan B S\Desktop\secureScale"
+
+If dependencies are not yet installed in virtualenv, run:
+    python -m venv .venv
+    .\.venv\Scripts\Activate.ps1   (On Linux/macOS: source .venv/bin/activate)
+    pip install -r requirements.txt
+
+================================================================================
+2. METHOD 1: INSTANT LOCAL RUN (Native Mode — Recommended for Quick Demo)
+================================================================================
+This starts all 5 microservices and AI controllers locally in the background:
+
+Command:
+    python securescale.py start --native
+
+Once started, open your web browser and navigate to:
+    🌐 Web Dashboard: http://localhost:8000
+
+To check service status:
+    python securescale.py status
+
+To stop all native background services cleanly:
+    python securescale.py stop
+
+================================================================================
+3. METHOD 2: DOCKER COMPOSE RUN (Full 7-Container Production Stack)
+================================================================================
+This launches the complete containerized stack including Prometheus & Grafana:
+
+Command:
+    docker compose up -d --build
+
+To check container health:
+    docker compose ps
+
+Access URLs:
+    • 🌐 SecureScale Web UI:     http://localhost:8000
+    • 📊 Grafana Dashboards:    http://localhost:5050  (User: admin | Pass: admin)
+    • 📈 Prometheus Telemetry:  http://localhost:9090
+    • 🤖 Turbonomic AI Engine:  http://localhost:8003/actions
+    • 🛡️ Falco Security Engine:  http://localhost:8765/events
+
+To stop the Docker stack:
+    docker compose down
+
+================================================================================
+4. METHOD 3: KUBERNETES DEPLOYMENT (Cluster Mode)
+================================================================================
+To deploy to a Kubernetes cluster (Minikube, Kind, EKS, GKE, AKS):
+
+Commands:
+    # 1. Enforce Pod Security Standards (restricted) on namespace
+    kubectl apply -f k8s/namespaces.yaml
+
+    # 2. Apply least-privilege RBAC
+    kubectl apply -f k8s/rbac/
+
+    # 3. Apply default-deny and service whitelist NetworkPolicies
+    kubectl apply -f k8s/network-policies/
+
+    # 4. Deploy hardened microservices (UID 10001, read-only root)
+    kubectl apply -f k8s/deployments/
+    kubectl apply -f k8s/services/
+
+    # 5. Deploy Turbonomic AI controller and SLO policies
+    kubectl apply -f k8s/turbonomic/
+
+    # 6. Deploy Falco eBPF runtime security DaemonSet
+    kubectl apply -f k8s/falco/
+
+================================================================================
+5. RUNNING BENCHMARKS & SECURITY AUDITS
+================================================================================
+All automated validation tests can be run using the built-in CLI orchestrator:
+
+[A] Run Quantitative Benchmark Comparison (Baseline HPA vs Turbonomic AI):
+    python securescale.py benchmark
+    * Generates detailed markdown report in: benchmarks/results/benchmark_report.md
+    * Generates raw telemetry in: benchmarks/results/benchmark_data.json
+
+[B] Run Static Trivy Vulnerability Scan (CVE Deployment Gate):
+    python securescale.py scan
+    * Scans all 4 images and asserts 0 Critical / 0 High CVEs.
+
+[C] Run Least-Privilege RBAC & NetworkPolicy Compliance Audit:
+    python securescale.py audit-security
+    * Verifies 0 wildcard rules, 0 cluster-admin bindings, and default-deny policies.
+
+[D] Run Real-Time Falco Runtime Threat Detection Simulation:
+    python securescale.py threat-test
+    * Simulates 5 attack vectors (shells, /etc/shadow read, privilege escalation,
+      outbound C2 channel, binary tampering) and confirms 5/5 Falco detections.
+
+[E] Check Live Platform Health & Status:
+    python securescale.py status
+
+[F] Open Web Dashboard in Default Browser:
+    python securescale.py ui
+
+================================================================================
+6. PLATFORM URL ENDPOINTS & ACCESS CREDENTIALS
+================================================================================
+• API Gateway & Web UI:      http://localhost:8000
+• Order Microservice:        http://localhost:8001/healthz
+• Analytics Microservice:    http://localhost:8002/healthz
+• Turbonomic AI Controller:  http://localhost:8003/actions
+• Falco Runtime Security:    http://localhost:8765/events
+• Prometheus Server:         http://localhost:9090
+• Grafana Dashboards:        http://localhost:5050
+                             Username: admin
+                             Password: admin
+
+Grafana Pre-Built Dashboards:
+1. "SecureScale - AI Optimization & SLO Dashboard"
+2. "SecureScale - Defense-in-Depth Security Dashboard"
+3. "SecureScale - Microservices Health & Telemetry"
+
+================================================================================
+7. TROUBLESHOOTING & COMMON COMMANDS
+================================================================================
+Issue: "Port 8000 or 5050 is already allocated"
+Solution:
+    Run the stop command to terminate lingering background processes:
+    python securescale.py stop
+
+    Or manually stop conflicting containers:
+    docker compose down
+
+Issue: "ModuleNotFoundError when running native mode"
+Solution:
+    Ensure virtual environment dependencies are installed:
+    pip install -r requirements.txt
+
+Issue: "How to trigger a live load burst to see Turbonomic auto-scale"
+Solution:
+    Run this in PowerShell/Terminal:
+    python -c "import httpx; print(httpx.post('http://localhost:8000/api/v1/workload/generate?duration_seconds=10&concurrency=8&compute_weight=80').json())"
+
+================================================================================
+                         🛡️ SECURESCALE PLATFORM READY
+================================================================================
